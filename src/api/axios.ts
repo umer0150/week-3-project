@@ -39,7 +39,7 @@ api.interceptors.response.use(
 
       try {
         const { data } = await axios.post(
-          '/api/refresh',
+          '/api/auth/refresh',
           {},
           { withCredentials: true },
         )

@@ -14,6 +14,22 @@ function getErrorMessage(err: unknown): string {
   return 'Something went wrong'
 }
 
+export function useRegister() {
+  const navigate = useNavigate()
+
+  return useMutation({
+    mutationFn: (data: Omit<RegisterInput, 'confirmPassword'>) =>
+      authApi.register(data),
+    onSuccess: () => {
+      toast.success('Account created! Please log in.')
+      navigate('/login')
+    },
+    onError: (err) => {
+      toast.error(getErrorMessage(err))
+    },
+  })
+}
+
 export function useLogin() {
   const setAuth   = useAuthStore((s) => s.setAuth)
   const navigate  = useNavigate()
@@ -26,22 +42,6 @@ export function useLogin() {
       qc.invalidateQueries({ queryKey: ['me'] })
       toast.success(`Welcome back, ${res.data.user.name}!`)
       navigate(res.data.user.role === 'admin' ? '/admin' : '/dashboard')
-    },
-    onError: (err) => {
-      toast.error(getErrorMessage(err))
-    },
-  })
-}
-
-export function useRegister() {
-  const navigate = useNavigate()
-
-  return useMutation({
-    mutationFn: (data: Omit<RegisterInput, 'confirmPassword'>) =>
-      authApi.register(data),
-    onSuccess: () => {
-      toast.success('Account created! Please log in.')
-      navigate('/login')
     },
     onError: (err) => {
       toast.error(getErrorMessage(err))
